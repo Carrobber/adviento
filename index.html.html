@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#071b57">
+<title>Pasapalabra · Camino a Belén</title>
+<style>
+:root{
+  --navy:#06143f;--blue:#073a9d;--electric:#168bff;--cyan:#59dcff;--gold:#ffad32;--gold2:#ffd878;
+  --white:#f7fbff;--muted:#b9c9ed;--green:#32db9a;--red:#ff647b;--panel:rgba(7,25,76,.78);
+  --line:rgba(150,205,255,.24);--shadow:0 24px 70px rgba(0,0,0,.42);
+}
+*{box-sizing:border-box}
+html{min-height:100%;background:#030b25}
+body{margin:0;min-height:100vh;color:var(--white);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:
+ radial-gradient(ellipse at 50% -10%,rgba(24,125,255,.4),transparent 42%),
+ radial-gradient(ellipse at 90% 60%,rgba(255,154,36,.13),transparent 30%),
+ linear-gradient(145deg,#02091f 0%,#071b57 48%,#030b25 100%);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.22;background-image:radial-gradient(#fff 1px,transparent 1.5px);background-size:55px 55px;mask-image:linear-gradient(to bottom,black,transparent 86%)}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+.app{width:min(1400px,100%);margin:0 auto;padding:18px 22px 38px;position:relative;z-index:1}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:8px 4px 18px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;font-size:.82rem;color:#d9eaff}
+.brand-mark{height:42px;width:42px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#1d9cff,#0644b9 65%,#06205d);box-shadow:0 0 25px #168bff80,inset 0 1px 5px #fff8;font-size:23px;border:1px solid #8ce2ff77}
+.top-actions{display:flex;gap:8px;align-items:center}
+.status-pill{border:1px solid var(--line);background:#071d55aa;padding:8px 12px;border-radius:999px;color:#c5dcff;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase}
+.icon-btn{border:1px solid var(--line);background:#0b2669;color:#fff;border-radius:12px;padding:9px 12px}
+.screen{display:none;animation:fadeUp .45s ease both}.screen.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+/* cinematic stage */
+.stage{position:relative;isolation:isolate;min-height:590px;border-radius:30px;overflow:hidden;border:1px solid #73caff55;box-shadow:var(--shadow),0 0 55px #0968ff26;background:
+ radial-gradient(ellipse at 50% 62%,#185ed2 0%,#0b2b7c 26%,transparent 55%),
+ radial-gradient(ellipse at 50% 0%,#285dce 0%,#091d59 52%,#050f36 100%)}
+.stage:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(120deg,transparent 0 80px,#8bd6ff08 81px 83px),radial-gradient(ellipse at 50% 90%,#ffb13c24,transparent 40%)}
+.stage:after{content:"";position:absolute;inset:15px;border:1px solid #74ccff25;border-radius:23px;pointer-events:none}
+.beam{position:absolute;top:-35%;height:90%;width:18%;filter:blur(1px);opacity:.2;transform-origin:top;pointer-events:none;background:linear-gradient(180deg,#c5f6ff88,transparent 85%);clip-path:polygon(45% 0,55% 0,100% 100%,0 100%)}
+.beam.left{left:10%;transform:rotate(18deg)}.beam.right{right:10%;transform:rotate(-18deg)}
+.arc{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);width:min(66vw,760px);height:min(66vw,460px);border:12px solid transparent;border-top-color:#ffb13c;border-left-color:#148cff;border-right-color:#148cff;border-radius:50%;filter:drop-shadow(0 0 8px #2ca9ff) drop-shadow(0 0 18px #ffae3855);opacity:.82}
+.arc:after{content:"";position:absolute;inset:15px;border:5px solid #67caff;border-bottom-color:transparent;border-radius:50%;filter:drop-shadow(0 0 9px #3bc9ff)}
+.star{position:absolute;top:7%;left:50%;transform:translateX(-50%);font-size:clamp(35px,5vw,68px);color:#fff3b1;text-shadow:0 0 12px #fff,0 0 35px #ffba37,0 0 70px #ff9225;animation:twinkle 3s ease-in-out infinite}
+@keyframes twinkle{50%{transform:translateX(-50%) scale(1.13);filter:brightness(1.3)}}
+.nativity-glow{position:absolute;bottom:15%;left:50%;transform:translateX(-50%);width:270px;height:110px;border-radius:50%;background:#ffb13c38;filter:blur(28px)}
+.manger{position:absolute;bottom:13%;left:50%;transform:translateX(-50%);font-size:clamp(44px,6vw,76px);filter:drop-shadow(0 0 22px #ffc45b);white-space:nowrap;opacity:.86}
+.podium{position:absolute;bottom:0;width:25%;height:20%;background:linear-gradient(180deg,#168fffdd,#071d61 75%);border:1px solid #7be0ff88;border-bottom:0;border-radius:28px 28px 0 0;box-shadow:0 0 30px #148bff88,inset 0 6px 20px #ffffff22;transform:perspective(200px) rotateX(5deg)}
+.podium:before{content:"";position:absolute;left:12%;right:12%;top:13%;height:5px;border-radius:99px;background:#ffb13c;box-shadow:0 0 15px #ffb13c}
+.podium.one{left:7%}.podium.two{right:7%}
+.audience{position:absolute;bottom:0;left:0;right:0;height:12%;display:flex;justify-content:space-around;align-items:flex-end;opacity:.7;pointer-events:none}
+.audience span{font-size:clamp(20px,3vw,34px);filter:drop-shadow(0 -3px 8px #111)}
+.hero-content{position:relative;z-index:2;max-width:780px;margin:0 auto;text-align:center;padding:80px 24px 215px}
+.eyebrow{font-size:.77rem;letter-spacing:.28em;text-transform:uppercase;color:#b8eaff;font-weight:800}
+.hero-title{margin:12px 0 0;font-weight:1000;line-height:.9;letter-spacing:-.055em;text-transform:uppercase;font-size:clamp(3.1rem,8vw,7.3rem);text-shadow:0 5px 0 #09225f,0 9px 0 #04133e,0 16px 35px #000b;transform:perspective(500px) rotateX(4deg)}
+.hero-title .gold{display:block;margin-top:12px;color:var(--gold2);font-size:.53em;letter-spacing:.02em;text-shadow:0 3px 0 #a64e07,0 7px 0 #6c3204,0 13px 22px #0009}
+.hero-copy{font-size:clamp(.94rem,1.7vw,1.12rem);color:#d8eaff;line-height:1.55;max-width:590px;margin:24px auto 0;text-shadow:0 2px 6px #0009}
+.hero-ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:28px}
+.btn{border:0;border-radius:14px;padding:13px 20px;font-weight:900;letter-spacing:.02em;transition:transform .18s,filter .18s,box-shadow .18s;display:inline-flex;align-items:center;justify-content:center;gap:9px}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.btn:active{transform:translateY(1px)}
+.btn-primary{color:#092052;background:linear-gradient(180deg,#ffe49d,#ffad32);box-shadow:0 5px 0 #a95a11,0 13px 25px #ffad3240,inset 0 1px 0 white}
+.btn-blue{color:#fff;background:linear-gradient(180deg,#218eff,#0750c5);border:1px solid #80d5ff88;box-shadow:0 5px 0 #052b78,0 12px 24px #056dff33,inset 0 1px 0 #fff5}
+.btn-ghost{color:#dcecff;background:#102e75aa;border:1px solid var(--line)}
+.btn-danger{color:#fff;background:linear-gradient(180deg,#ff7184,#bd244e);box-shadow:0 4px 0 #70152f}
+.btn-small{padding:9px 13px;border-radius:11px;font-size:.86rem}
+.feature-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 0}
+.feature{border:1px solid var(--line);background:linear-gradient(145deg,#0d2b70aa,#06153faa);backdrop-filter:blur(12px);border-radius:16px;padding:14px 16px;text-align:center;color:#d6e8ff;font-size:.84rem}
+.feature b{display:block;color:#fff;margin-bottom:3px;font-size:.95rem}
+/* panels */
+.panel{border:1px solid var(--line);background:linear-gradient(145deg,rgba(13,42,110,.86),rgba(4,17,57,.9));border-radius:22px;padding:22px;box-shadow:var(--shadow);backdrop-filter:blur(14px)}
+.panel-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:18px}
+h1,h2,h3,p{margin-top:0}h1{font-size:clamp(1.8rem,4vw,2.7rem);margin-bottom:8px;letter-spacing:-.04em}h2{font-size:1.25rem}h3{font-size:1rem}
+.muted{color:var(--muted)}.tiny{font-size:.78rem;color:#b9c9ed}
+.kicker{color:#8edfff;text-transform:uppercase;letter-spacing:.18em;font-weight:900;font-size:.7rem}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field{display:flex;flex-direction:column;gap:7px}.field label{font-size:.83rem;color:#d3e4ff;font-weight:750}
+.field input,.field select,.field textarea,.editor-input{width:100%;border:1px solid #70bfff55;background:#04143f;color:#f7fbff;border-radius:11px;padding:12px 13px;outline:none}
+.field select option{background:#071b57;color:#fff}.field textarea{min-height:88px;resize:vertical}
+.field input::placeholder,.field textarea::placeholder{color:#819ac4}
+.form-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:20px}
+/* gameplay */
+.game-layout{display:grid;grid-template-columns:minmax(230px,330px) minmax(0,1fr);gap:18px;align-items:stretch}
+.game-sidebar{display:flex;flex-direction:column;gap:14px}
+.scoreboard{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{padding:12px 8px;text-align:center;background:#04143f99;border:1px solid var(--line);border-radius:14px}
+.stat strong{display:block;font-size:1.55rem;font-weight:950}.stat span{font-size:.68rem;color:#b8cbed;text-transform:uppercase;letter-spacing:.08em}
+.stat.good strong{color:var(--green)}.stat.bad strong{color:var(--red)}.stat.left strong{color:var(--gold2)}
+.timer-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;background:#04143f99;border:1px solid var(--line);border-radius:15px}
+.timer-value{font-size:1.5rem;font-weight:950;font-variant-numeric:tabular-nums;color:var(--gold2)}
+.progress-track{height:8px;border-radius:99px;background:#020b26;overflow:hidden;margin-top:9px;border:1px solid #8bcfff22}.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#14a2ff,#ffd05d);box-shadow:0 0 12px #27aaff;transition:width .3s}
+.rosco-panel{padding:16px 10px 18px;text-align:center;min-height:270px}
+.rosco{width:min(100%,290px);aspect-ratio:1;margin:7px auto 0;position:relative;border-radius:50%;background:radial-gradient(circle,#0a2b7a 0 43%,#071a4f 44% 56%,transparent 57%);filter:drop-shadow(0 0 16px #138cff55)}
+.rosco:before{content:"";position:absolute;inset:7%;border-radius:50%;border:2px solid #4ccaff66;box-shadow:0 0 15px #1a9cff55,inset 0 0 20px #138bff22}
+.rosco:after{content:"✦";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:54px;color:#ffe7a0;text-shadow:0 0 12px #fff,0 0 35px #ffad32;opacity:.8}
+.letter-node{position:absolute;left:50%;top:50%;width:31px;height:31px;margin:-15.5px;border-radius:50%;display:grid;place-items:center;font-size:.78rem;font-weight:950;color:#e8f7ff;background:linear-gradient(145deg,#168fff,#062b80);border:1px solid #8be4ff;box-shadow:0 0 10px #158eff88;transform:rotate(var(--angle)) translateY(-124px) rotate(calc(-1 * var(--angle)));transition:all .2s}
+.letter-node.current{background:linear-gradient(145deg,#fff1b7,#ff9b27);color:#173269;border:2px solid #fff;box-shadow:0 0 0 4px #ffb23b55,0 0 24px #ffc55c;transform:rotate(var(--angle)) translateY(-124px) rotate(calc(-1 * var(--angle))) scale(1.2);z-index:2}
+.letter-node.correct{background:linear-gradient(145deg,#5cf0bd,#078a66);color:#042b30;border-color:#a6ffe0}.letter-node.wrong{background:linear-gradient(145deg,#ff8290,#bd2748);color:#fff;border-color:#ffc1ca}.letter-node.passed{border-color:#ffcf63;color:#ffdc91;background:#4b3373}
+.letter-key{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:.68rem;color:#bbd2f3}.legend-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;background:#178fff}.legend-dot.green{background:var(--green)}.legend-dot.red{background:var(--red)}.legend-dot.gold{background:var(--gold)}
+.game-main{min-height:520px;display:flex;flex-direction:column}
+.question-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.letter-big{width:62px;height:62px;display:grid;place-items:center;font-size:2rem;font-weight:1000;color:#15306f;background:linear-gradient(145deg,#fff0b5,#ffad32);border-radius:18px;box-shadow:0 5px 0 #a35b14,0 0 22px #ffb33a55}
+.mode-tag{border:1px solid #61cfff66;color:#9be7ff;background:#0a4b9b66;padding:7px 11px;border-radius:999px;text-transform:uppercase;font-size:.68rem;font-weight:900;letter-spacing:.13em}
+.question-count{font-size:.8rem;color:#b9d1f6}
+.question-text{font-size:clamp(1.2rem,2.3vw,1.8rem);line-height:1.35;font-weight:850;letter-spacing:-.025em;margin-bottom:20px;max-width:800px}
+.options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.option-btn{position:relative;text-align:left;display:flex;align-items:center;gap:12px;min-height:68px;padding:13px 15px;border:1px solid #63baff55;border-radius:15px;color:#f2f8ff;background:linear-gradient(145deg,#0c347e,#071c55);box-shadow:inset 0 1px 0 #fff1,0 7px 14px #0002;transition:.18s}
+.option-btn:hover:not(:disabled){transform:translateY(-2px);border-color:#8cddff;box-shadow:0 0 20px #168bff35,inset 0 1px 0 #fff2}
+.option-key{width:29px;height:29px;flex:0 0 29px;display:grid;place-items:center;border-radius:9px;background:#1a68b7;color:#dff7ff;font-weight:950;font-size:.8rem}
+.option-btn.correct-choice{background:linear-gradient(140deg,#087e68,#064f4e);border-color:#52efb9}.option-btn.wrong-choice{background:linear-gradient(140deg,#9d2d50,#4e1738);border-color:#ff8293}.option-btn:disabled{cursor:default;opacity:.92}
+.feedback{margin-top:17px;border-radius:15px;padding:14px 16px;border:1px solid var(--line);background:#04143fbb;line-height:1.45;display:none}.feedback.show{display:block;animation:fadeUp .25s ease}.feedback.good{border-color:#38d9a377}.feedback.bad{border-color:#ff6b8377}.feedback strong{display:block;margin-bottom:4px}
+.question-actions{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;padding-top:20px}
+/* teacher */
+.teacher-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.setting-list{display:grid;gap:12px}.toggle-row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:11px 0;border-bottom:1px solid #8dcaff1d}.toggle-row:last-child{border:0}.toggle-row label{font-size:.88rem;color:#d8e8ff;font-weight:700}.toggle-row input{width:19px;height:19px;accent-color:#18a0ff}
+.teacher-tools{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.question-bank{margin-top:18px}.question-edit{border:1px solid #70bfff33;background:#061744aa;border-radius:13px;margin:8px 0;overflow:hidden}.question-edit summary{cursor:pointer;padding:12px 14px;font-weight:850;display:flex;gap:10px;align-items:center;list-style:none}.question-edit summary::-webkit-details-marker{display:none}.q-letter-chip{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:linear-gradient(145deg,#1d9cff,#073a9d);font-weight:950}.editor-body{padding:0 14px 14px;display:grid;gap:10px}.editor-body label{display:grid;gap:5px;color:#c5dafa;font-size:.77rem;font-weight:750}.editor-body textarea,.editor-body input,.editor-body select{width:100%;background:#020f34;color:#fff;border:1px solid #70bfff44;border-radius:9px;padding:9px 10px}.editor-body textarea{min-height:58px;resize:vertical}.option-edit-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.save-note{color:#73efbd;font-size:.75rem;min-height:16px}
+.results-table{width:100%;border-collapse:collapse;font-size:.84rem}.results-table th,.results-table td{text-align:left;padding:10px 8px;border-bottom:1px solid #8dcaff22}.results-table th{color:#9edfff;text-transform:uppercase;font-size:.68rem;letter-spacing:.1em}
+/* end */
+.result-hero{text-align:center;padding:26px 8px 20px}.result-star{font-size:62px;color:#ffe2a0;text-shadow:0 0 25px #ffb13c}.result-score{font-size:clamp(3rem,8vw,5.5rem);font-weight:1000;color:#ffe0a0;line-height:1;text-shadow:0 5px 0 #8e4a0d,0 12px 28px #0008}.result-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}.result-grid .stat{padding:18px 8px}.review-list{display:grid;gap:8px;margin:12px 0}.review-item{border-radius:11px;padding:10px 12px;background:#061846;border:1px solid #83caff22;font-size:.85rem}.review-item b{color:#ffe0a0}
+.footer-note{text-align:center;color:#7895c6;font-size:.7rem;padding:18px 0 0}
+.toast{position:fixed;z-index:20;bottom:22px;left:50%;transform:translate(-50%,20px);padding:11px 16px;border-radius:12px;background:#e6f5ff;color:#09285b;font-weight:850;box-shadow:0 12px 35px #0008;opacity:0;pointer-events:none;transition:.25s}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:850px){.game-layout{grid-template-columns:1fr}.game-sidebar{display:grid;grid-template-columns:1fr 1fr}.scoreboard{grid-column:1/-1}.rosco{width:245px}.letter-node{transform:rotate(var(--angle)) translateY(-105px) rotate(calc(-1 * var(--angle)))}.letter-node.current{transform:rotate(var(--angle)) translateY(-105px) rotate(calc(-1 * var(--angle))) scale(1.2)}.game-main{min-height:470px}.teacher-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.app{padding:12px 12px 28px}.topbar{align-items:flex-start}.brand{font-size:.68rem}.status-pill{display:none}.stage{min-height:630px;border-radius:22px}.hero-content{padding:78px 14px 245px}.arc{width:95vw;height:62vw;top:51%}.podium{width:34%;height:17%}.podium.one{left:2%}.podium.two{right:2%}.feature-strip{grid-template-columns:1fr}.feature{padding:11px}.form-grid{grid-template-columns:1fr}.panel{padding:17px}.game-sidebar{grid-template-columns:1fr}.scoreboard{grid-column:auto}.options{grid-template-columns:1fr}.question-actions{align-items:stretch;flex-direction:column}.question-actions button{width:100%}.result-grid{grid-template-columns:repeat(2,1fr)}.option-btn{min-height:58px}.panel-heading{flex-direction:column}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">✦</div><div>PASAPALABRA<br><span style="color:#ffcb6a">CAMINO A BELÉN</span></div></div>
+    <div class="top-actions"><span class="status-pill">Especial de Adviento · 27 letras</span><button class="icon-btn" id="soundToggle" aria-label="Activar o desactivar sonido" title="Sonido">♫</button></div>
+  </header>
+
+  <main>
+    <section class="screen active" id="homeScreen">
+      <div class="stage">
+        <div class="beam left"></div><div class="beam right"></div><div class="arc"></div><div class="star">✦</div>
+        <div class="nativity-glow"></div><div class="manger">👑 ✨ 🕊️</div>
+        <div class="podium one"></div><div class="podium two"></div>
+        <div class="audience"><span>🙋🏻</span><span>🙋🏽</span><span>🙋🏼‍♀️</span><span>🙋🏾‍♂️</span><span>🙋🏻‍♀️</span><span>🙋🏿</span><span>🙋🏼</span><span>🙋🏽‍♀️</span></div>
+        <div class="hero-content">
+          <div class="eyebrow">Un viaje de fe · esperanza · alegría</div>
+          <div class="hero-title">PASAPALABRA<span class="gold">CAMINO A BELÉN</span></div>
+          <p class="hero-copy">27 letras, un camino y una gran esperanza. ¿Estás preparado para descubrir cuánto sabes del Adviento, el nacimiento de Jesús y su promesa de volver?</p>
+          <div class="hero-ctas"><button class="btn btn-primary" id="goPlay">▶ JUGAR AHORA</button><button class="btn btn-blue" id="goTeacher">⚙ MODO DOCENTE</button></div>
+        </div>
+      </div>
+      <div class="feature-strip">
+        <div class="feature"><b>🔵 27 letras</b>El rosco completo, incluida la Ñ</div>
+        <div class="feature"><b>✨ 4 opciones</b>Una única respuesta correcta por pregunta</div>
+        <div class="feature"><b>🕊️ Aprende jugando</b>Explicaciones para seguir creciendo en la fe</div>
+      </div>
+    </section>
+
+    <section class="screen" id="setupScreen">
+      <div class="panel" style="max-width:760px;margin:26px auto">
+        <div class="panel-heading"><div><div class="kicker">Antes de entrar al plató</div><h1>¿Quién acepta el reto?</h1><p class="muted">Prepara tu partida y que comience el camino hacia Belén.</p></div><div class="brand-mark" style="width:56px;height:56px;font-size:28px">✦</div></div>
+        <div class="form-grid">
+          <div class="field"><label for="playerName">Nombre del participante o equipo</label><input id="playerName" maxlength="32" placeholder="Ej. Equipo Esperanza" autocomplete="off"></div>
+          <div class="field"><label for="gameTimer">Tiempo de la partida</label><select id="gameTimer"><option value="0">Sin límite</option><option value="180">3 minutos</option><option value="300" selected>5 minutos</option><option value="480">8 minutos</option><option value="600">10 minutos</option></select></div>
+        </div>
+        <div class="form-actions"><button class="btn btn-ghost" id="setupBack">← Volver</button><button class="btn btn-primary" id="startGame">ENTRAR AL CONCURSO ✦</button></div>
+      </div>
+    </section>
+
+    <section class="screen" id="gameScreen">
+      <div class="panel" style="margin-bottom:16px;padding:14px 18px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><div class="kicker">En directo desde el plató</div><strong id="gamePlayer" style="font-size:1.05rem">Participante</strong></div><div class="tiny" id="gameRoundLabel">Primera vuelta del rosco</div><button class="btn btn-ghost btn-small" id="quitGame">Salir de la partida</button></div>
+      </div>
+      <div class="game-layout">
+        <aside class="game-sidebar">
+          <div class="panel">
+            <div class="scoreboard">
+              <div class="stat good"><strong id="correctCount">0</strong><span>Acertadas</span></div>
+              <div class="stat bad"><strong id="wrongCount">0</strong><span>Falladas</span></div>
+              <div class="stat left"><strong id="pendingCount">27</strong><span>Pendientes</span></div>
+            </div>
+            <div class="timer-card" style="margin-top:12px"><div><div class="tiny">TIEMPO RESTANTE</div><div class="timer-value" id="timerValue">05:00</div></div><div style="font-size:28px">⏱️</div></div>
+            <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          </div>
+          <div class="panel rosco-panel">
+            <div class="kicker">El rosco de Belén</div>
+            <div class="rosco" id="rosco" aria-label="Rosco de 27 letras"></div>
+            <div class="letter-key"><span><i class="legend-dot"></i>Por responder</span><span><i class="legend-dot green"></i>Correcta</span><span><i class="legend-dot red"></i>Fallada</span><span><i class="legend-dot gold"></i>Pasapalabra</span></div>
+          </div>
+        </aside>
+        <section class="panel game-main" aria-live="polite">
+          <div class="question-top"><div class="letter-big" id="questionLetter">A</div><div style="text-align:right"><div class="mode-tag" id="questionMode">Empieza por A</div><div class="question-count" id="questionCount" style="margin-top:8px">Pregunta 1 de 27</div></div></div>
+          <div class="kicker">Escucha la pista y elige una respuesta</div>
+          <div class="question-text" id="questionText">Pregunta de la letra A</div>
+          <div class="options" id="options"></div>
+          <div class="feedback" id="feedback"></div>
+          <div class="question-actions"><button class="btn btn-ghost" id="passButton">↪ PASAPALABRA</button><button class="btn btn-primary" id="continueButton" style="display:none">CONTINUAR →</button></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="screen" id="teacherScreen">
+      <div class="panel" style="margin-bottom:16px">
+        <div class="panel-heading"><div><div class="kicker">Panel de catequista</div><h1>Modo docente</h1><p class="muted">Organiza la partida, adapta las preguntas y consulta el progreso del grupo.</p></div><button class="btn btn-ghost btn-small" id="teacherHome">← Volver al plató</button></div>
+        <div class="teacher-grid">
+          <div class="panel" style="padding:16px;background:#04143f88;box-shadow:none">
+            <h2>⚙ Configuración de juego</h2>
+            <div class="setting-list">
+              <div class="field"><label for="teacherTimer">Duración de la partida</label><select id="teacherTimer"><option value="0">Sin límite</option><option value="180">3 minutos</option><option value="300">5 minutos</option><option value="480">8 minutos</option><option value="600">10 minutos</option></select></div>
+              <div class="toggle-row"><label for="allowPass">Permitir «Pasapalabra»</label><input type="checkbox" id="allowPass" checked></div>
+              <div class="toggle-row"><label for="showExplain">Mostrar explicación tras responder</label><input type="checkbox" id="showExplain" checked></div>
+              <div class="toggle-row"><label for="shuffleOptions">Mezclar el orden de las opciones</label><input type="checkbox" id="shuffleOptions" checked></div>
+              <div class="toggle-row"><label for="teacherSound">Efectos de sonido</label><input type="checkbox" id="teacherSound" checked></div>
+            </div>
+            <div class="teacher-tools"><button class="btn btn-primary btn-small" id="saveSettings">Guardar configuración</button><button class="btn btn-blue btn-small" id="launchFromTeacher">Lanzar partida</button></div>
+            <p class="tiny" style="margin:12px 0 0">La configuración se conserva en este navegador para próximas sesiones.</p>
+          </div>
+          <div class="panel" style="padding:16px;background:#04143f88;box-shadow:none">
+            <h2>📊 Resultados guardados</h2>
+            <div id="resultsSummary" class="muted" style="font-size:.9rem;line-height:1.5">Aún no hay partidas registradas.</div>
+            <div class="teacher-tools"><button class="btn btn-blue btn-small" id="exportResults">Exportar resultados CSV</button><button class="btn btn-ghost btn-small" id="clearResults">Borrar historial</button></div>
+            <div id="resultsTableWrap" style="overflow-x:auto;margin-top:12px"></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel question-bank">
+        <div class="panel-heading"><div><div class="kicker">Contenido catequético</div><h2 style="font-size:1.5rem;margin:5px 0">Banco de 27 preguntas</h2><p class="muted" style="margin:0">Puedes adaptar las pistas, las cuatro opciones y la respuesta correcta. Los cambios se guardan automáticamente.</p></div><div class="q-letter-chip" style="width:44px;height:44px;font-size:1.1rem">27</div></div>
+        <div class="teacher-tools" style="margin:0 0 12px"><button class="btn btn-blue btn-small" id="exportBank">Descargar banco JSON</button><button class="btn btn-ghost btn-small" id="importBankButton">Importar banco JSON</button><input type="file" id="importBankFile" accept=".json,application/json" hidden><button class="btn btn-ghost btn-small" id="resetBank">Restaurar preguntas originales</button></div>
+        <div class="save-note" id="bankSaveNote" aria-live="polite">Banco listo para editar.</div>
+        <div id="questionEditor"></div>
+      </div>
+    </section>
+
+    <section class="screen" id="resultScreen">
+      <div class="panel" style="max-width:900px;margin:20px auto">
+        <div class="result-hero"><div class="result-star">✦</div><div class="kicker">Fin del recorrido</div><h1 id="resultTitle">¡Gran trabajo!</h1><div class="result-score" id="resultScore">0/27</div><p class="muted" id="resultMessage">Cada respuesta te ha acercado un poco más a Belén.</p></div>
+        <div class="result-grid">
+          <div class="stat good"><strong id="finalCorrect">0</strong><span>Correctas</span></div><div class="stat bad"><strong id="finalWrong">0</strong><span>Falladas</span></div><div class="stat left"><strong id="finalPending">27</strong><span>Sin responder</span></div><div class="stat"><strong id="finalPercent">0%</strong><span>Acierto</span></div>
+        </div>
+        <h2>Repaso del rosco</h2><p class="tiny">Aquí puedes revisar las respuestas y aprender de cada letra.</p><div class="review-list" id="reviewList"></div>
+        <div class="form-actions"><button class="btn btn-ghost" id="resultHome">Volver al plató</button><button class="btn btn-primary" id="playAgain">VOLVER A JUGAR ↻</button></div>
+      </div>
+    </section>
+  </main>
+  <div class="footer-note">PASAPALABRA · CAMINO A BELÉN · Un juego para preparar el corazón en Adviento</div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+const LETTERS = ['A','B','C','D','E','F','G','H','I','J','K','L','M','N','Ñ','O','P','Q','R','S','T','U','V','W','X','Y','Z'];
+const ORIGINAL_QUESTIONS = [
+ {letter:'A',mode:'Empieza por A',clue:'Tiempo litúrgico de preparación para celebrar el nacimiento de Jesús y esperar su venida gloriosa.',options:['Adviento','Cuaresma','Pentecostés','Epifanía'],correct:0,explanation:'El Adviento inaugura el año litúrgico en la Iglesia latina y nos prepara para celebrar la Navidad y vivir la espera de Cristo.'},
+ {letter:'B',mode:'Empieza por B',clue:'Localidad de Judea donde, según los evangelios, nació Jesús.',options:['Nazaret','Jerusalén','Belén','Cafarnaúm'],correct:2,explanation:'Belén es la ciudad de David y el lugar donde los evangelios de Mateo y Lucas sitúan el nacimiento de Jesús.'},
+ {letter:'C',mode:'Empieza por C',clue:'Aro o corona circular con ramas verdes y cuatro velas que acompaña las semanas de preparación para la Navidad.',options:['Cáliz','Corona','Cruz','Cirio pascual'],correct:1,explanation:'La corona de Adviento tiene cuatro velas, que se van encendiendo progresivamente durante los domingos de este tiempo.'},
+ {letter:'D',mode:'Empieza por D',clue:'Día de la semana en el que comienza cada una de las cuatro semanas del Adviento.',options:['Lunes','Sábado','Viernes','Domingo'],correct:3,explanation:'El Adviento se organiza en cuatro domingos. En cada uno, la comunidad cristiana avanza hacia la celebración de la Navidad.'},
+ {letter:'E',mode:'Empieza por E',clue:'Virtud y actitud que nos ayuda a confiar en las promesas de Dios y mirar al futuro con confianza.',options:['Envidia','Esperanza','Orgullo','Impaciencia'],correct:1,explanation:'La esperanza cristiana nos invita a confiar en Dios y a mantener el corazón abierto a la vida nueva que trae Jesús.'},
+ {letter:'F',mode:'Empieza por F',clue:'Virtud que nos ayuda a confiar en Dios, incluso cuando no podemos verlo.',options:['Fama','Fuerza','Fe','Fortuna'],correct:2,explanation:'La fe es la respuesta de confianza a Dios. Durante el Adviento renovamos nuestra confianza en sus promesas.'},
+ {letter:'G',mode:'Empieza por G',clue:'Arcángel que, según el relato de la Anunciación, llevó a María el mensaje de que sería la madre de Jesús.',options:['Gabriel','Miguel','Rafael','Uriel'],correct:0,explanation:'El ángel Gabriel anuncia a María que concebirá y dará a luz a Jesús (Lucas 1,26-38).'},
+ {letter:'H',mode:'Empieza por H',clue:'Actitud de sencillez que nos ayuda a reconocer que necesitamos a Dios y a los demás.',options:['Honradez','Humildad','Habilidad','Hastío'],correct:1,explanation:'La humildad nos ayuda a preparar el corazón, reconocer nuestros límites y acoger a los demás con sencillez.'},
+ {letter:'I',mode:'Empieza por I',clue:'Profeta del Antiguo Testamento que anunció signos de esperanza y habló de la llegada del Mesías.',options:['Isaac','Jonás','Jeremías','Isaías'],correct:3,explanation:'Isaías contiene anuncios de esperanza que la tradición cristiana relaciona con la venida del Mesías.'},
+ {letter:'J',mode:'Empieza por J',clue:'Nombre del Hijo de Dios cuyo nacimiento celebramos en Navidad.',options:['José','Juan','Jesús','Jacob'],correct:2,explanation:'Jesús es el centro de la Navidad y del Adviento: esperamos y celebramos su venida.'},
+ {letter:'K',mode:'Empieza por K',clue:'Palabra griega que aparece en la expresión litúrgica «Kyrie eleison», que significa «Señor, ten piedad».',options:['Kerygma','Kyrie','Kerigma','Koinonía'],correct:1,explanation:'«Kyrie» significa «Señor». En la celebración cristiana se utiliza la expresión «Kyrie eleison»: «Señor, ten piedad».'},
+ {letter:'L',mode:'Empieza por L',clue:'Símbolo que representa a Jesús y que vence a la oscuridad; en Navidad recordamos que Él ilumina nuestra vida.',options:['Luz','Llama olímpica','Luna','Lluvia'],correct:0,explanation:'Jesús es llamado luz del mundo. Las luces y las velas nos recuerdan que su presencia ilumina nuestra vida.'},
+ {letter:'M',mode:'Empieza por M',clue:'Mujer de Nazaret que aceptó la voluntad de Dios y fue la madre de Jesús.',options:['Marta','Magdalena','María','Miriam'],correct:2,explanation:'María acogió con fe el anuncio del ángel Gabriel y acompañó a Jesús desde su nacimiento.'},
+ {letter:'N',mode:'Empieza por N',clue:'Celebración cristiana en la que recordamos el nacimiento de Jesús.',options:['Navidad','Pentecostés','Ascensión','Cuaresma'],correct:0,explanation:'En Navidad celebramos que Jesús nace y que Dios se hace cercano a la humanidad.'},
+ {letter:'Ñ',mode:'Contiene Ñ',clue:'Palabra que usamos para hablar de Jesús recién nacido, a quien contemplamos en el pesebre.',options:['Anciano','Niño','Joven','Hombre'],correct:1,explanation:'Contemplamos a Jesús como el Niño de Belén: Dios entra en nuestra historia haciéndose pequeño y cercano.'},
+ {letter:'O',mode:'Empieza por O',clue:'Forma de hablar con Dios, darle gracias, pedir ayuda o estar en silencio ante Él.',options:['Obediencia','Ofrenda','Oración','Organización'],correct:2,explanation:'La oración nos ayuda a cuidar nuestra relación con Dios y a preparar interiormente la llegada de Jesús.'},
+ {letter:'P',mode:'Empieza por P',clue:'Regalo y mensaje que los ángeles anuncian en el nacimiento de Jesús para las personas de buena voluntad.',options:['Poder','Paz','Premio','Prestigio'],correct:1,explanation:'El anuncio del nacimiento de Jesús proclama gloria a Dios y paz en la tierra (Lucas 2,14).'},
+ {letter:'Q',mode:'Empieza por Q',clue:'Ser celestial que aparece en la Biblia y que pertenece a una categoría tradicional de seres angelicales.',options:['Querubín','Quijote','Quinto','Quiliasmo'],correct:0,explanation:'Los querubines aparecen en distintos pasajes bíblicos como seres celestiales. Esta letra es una de las más difíciles del rosco.'},
+ {letter:'R',mode:'Empieza por R',clue:'Así conocemos popularmente a los visitantes de Oriente que llevaron regalos al niño Jesús.',options:['Pastores','Discípulos','Reyes Magos','Apóstoles'],correct:2,explanation:'El evangelio de Mateo cuenta que unos sabios de Oriente siguieron una estrella y llevaron al niño oro, incienso y mirra.'},
+ {letter:'S',mode:'Empieza por S',clue:'Título que significa que Jesús viene a liberar y salvar a la humanidad.',options:['Sembrador','Salvador','Soberano','Servidor público'],correct:1,explanation:'Jesús es nuestro Salvador. En Adviento renovamos la alegría de saber que Dios viene a nuestro encuentro.'},
+ {letter:'T',mode:'Empieza por T',clue:'Expresión que nombra los periodos del calendario de la Iglesia, como Adviento, Navidad o Cuaresma.',options:['Tradición familiar','Templo','Tiempo litúrgico','Triduo'],correct:2,explanation:'El año o tiempo litúrgico organiza las celebraciones de la Iglesia y nos ayuda a recorrer la vida de Jesús.'},
+ {letter:'U',mode:'Empieza por U',clue:'Lo que construimos cuando nos ayudamos, caminamos juntos y formamos una comunidad.',options:['Urgencia','Unión','Uniformidad','Utilidad'],correct:1,explanation:'La unión y la fraternidad hacen visible el amor de Dios. El Adviento también nos invita a cuidar de nuestra comunidad.'},
+ {letter:'V',mode:'Empieza por V',clue:'Palabra que significa llegada. En Adviento recordamos el nacimiento de Jesús y esperamos también su segunda…',options:['Victoria','Verdad','Visita','Venida'],correct:3,explanation:'El Adviento nos prepara para celebrar la primera venida de Jesús y mantener viva la esperanza de su venida gloriosa.'},
+ {letter:'W',mode:'Empieza por W',clue:'Nombre del rey santo de Bohemia que protagoniza el villancico tradicional inglés «Good King…».',options:['Wellington','Wenceslao','William','Walter'],correct:1,explanation:'San Wenceslao fue un duque de Bohemia del siglo X. Un villancico navideño inglés muy conocido recuerda su generosidad.'},
+ {letter:'X',mode:'Contiene X',clue:'Palabra que expresa espera ilusionada o atención ante algo importante que está por llegar.',options:['Excusa','Examen','Expectación','Exceso'],correct:2,explanation:'La expectación es una espera atenta. En Adviento vivimos con alegría y esperanza la llegada de Jesús.'},
+ {letter:'Y',mode:'Empieza por Y',clue:'En el Evangelio, Jesús dice que su… es suave y su carga ligera (Mateo 11,30).',options:['Yacimiento','Yugo','Yema','Yunque'],correct:1,explanation:'Jesús utiliza la imagen del yugo para explicar que caminar con Él no es una carga opresora, sino un camino de amor.'},
+ {letter:'Z',mode:'Empieza por Z',clue:'Nombre del padre de Juan Bautista, que pronunció un cántico de alabanza conocido como Benedictus.',options:['Zaqueo','Zorobabel','Zacarías','Zeus'],correct:2,explanation:'Zacarías, padre de Juan Bautista, bendijo a Dios con el cántico Benedictus (Lucas 1,67-79). Juan prepararía el camino al Señor.'}
+];
+
+const STORAGE={bank:'caminoBelen_bank_v1',settings:'caminoBelen_settings_v1',results:'caminoBelen_results_v1',sound:'caminoBelen_sound_v1'};
+const DEFAULT_SETTINGS={timer:300,allowPass:true,showExplain:true,shuffleOptions:true,sound:true};
+let questions=loadBank();let settings=loadSettings();let history=loadHistory();let soundOn=settings.sound;
+let game=null;let timerInterval=null;let toastTimer=null;
+const $=id=>document.getElementById(id);
+function clone(v){return JSON.parse(JSON.stringify(v))}
+function escapeHTML(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function loadBank(){try{const v=JSON.parse(localStorage.getItem(STORAGE.bank));if(validBank(v))return v;}catch(e){}return clone(ORIGINAL_QUESTIONS)}
+function validBank(v){return Array.isArray(v)&&v.length===27&&LETTERS.every((l,i)=>v[i]&&v[i].letter===l&&typeof v[i].clue==='string'&&Array.isArray(v[i].options)&&v[i].options.length===4&&Number.isInteger(v[i].correct)&&v[i].correct>=0&&v[i].correct<4&&v[i].options.every(o=>typeof o==='string'&&o.trim()))}
+function loadSettings(){try{return {...DEFAULT_SETTINGS,...JSON.parse(localStorage.getItem(STORAGE.settings)||'{}')}}catch(e){return {...DEFAULT_SETTINGS}}}
+function loadHistory(){try{const v=JSON.parse(localStorage.getItem(STORAGE.results)||'[]');return Array.isArray(v)?v:[]}catch(e){return []}}
+function saveBank(){localStorage.setItem(STORAGE.bank,JSON.stringify(questions));$('bankSaveNote').textContent='✓ Cambios guardados en este navegador.'}
+function saveSettings(){localStorage.setItem(STORAGE.settings,JSON.stringify(settings));soundOn=settings.sound;updateSoundButton();showToast('Configuración guardada')}
+function showToast(message){const t=$('toast');t.textContent=message;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2300)}
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');window.scrollTo({top:0,behavior:'smooth'})}
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+function sound(type='tap'){
+ if(!soundOn)return;try{const ctx=new (window.AudioContext||window.webkitAudioContext)();const osc=ctx.createOscillator(),gain=ctx.createGain();osc.connect(gain);gain.connect(ctx.destination);const now=ctx.currentTime;const notes=type==='good'?[660,880]:type==='bad'?[220,165]:[440];osc.type='sine';osc.frequency.setValueAtTime(notes[0],now);if(notes[1])osc.frequency.exponentialRampToValueAtTime(notes[1],now+.13);gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(.09,now+.015);gain.gain.exponentialRampToValueAtTime(.0001,now+.22);osc.start(now);osc.stop(now+.23);osc.onended=()=>ctx.close()}catch(e){}
+}
+function updateSoundButton(){$('soundToggle').textContent=soundOn?'♫':'♪';$('soundToggle').title=soundOn?'Desactivar sonido':'Activar sonido'}
+function syncTeacherSettings(){ $('teacherTimer').value=String(settings.timer);$('allowPass').checked=settings.allowPass;$('showExplain').checked=settings.showExplain;$('shuffleOptions').checked=settings.shuffleOptions;$('teacherSound').checked=settings.sound }
+function readTeacherSettings(){settings={timer:Number($('teacherTimer').value),allowPass:$('allowPass').checked,showExplain:$('showExplain').checked,shuffleOptions:$('shuffleOptions').checked,sound:$('teacherSound').checked}}
+function openSetup(){ $('gameTimer').value=String(settings.timer);$('playerName').value='';showScreen('setupScreen');$('playerName').focus() }
+function startGame(){
+ const player=$('playerName').value.trim()||'Equipo Camino a Belén';const timer=Number($('gameTimer').value);settings.timer=timer;localStorage.setItem(STORAGE.settings,JSON.stringify(settings));
+ game={player,timerStart:timer,timeLeft:timer,answers:Array(27).fill(null),passed:new Set(),current:0,round:1,optionOrder:[],awaiting:false,ended:false,startAt:Date.now(),endAt:null};
+ $('gamePlayer').textContent=player;$('gameRoundLabel').textContent='Primera vuelta del rosco';$('feedback').className='feedback';$('feedback').innerHTML='';$('continueButton').style.display='none';$('passButton').style.display=settings.allowPass?'inline-flex':'none';
+ renderRosco();updateStats();showScreen('gameScreen');renderQuestion(0);startTimer();sound('tap');
+}
+function startTimer(){clearInterval(timerInterval);updateTimerDisplay();if(!game||!game.timerStart)return;timerInterval=setInterval(()=>{if(!game||game.ended)return;game.timeLeft=Math.max(0,game.timerStart-Math.floor((Date.now()-game.startAt)/1000));updateTimerDisplay();if(game.timeLeft<=0){clearInterval(timerInterval);finishGame(true)}},250)}
+function updateTimerDisplay(){if(!game)return;const t=game.timerStart?game.timeLeft:null;$('timerValue').textContent=t===null?'∞':`${String(Math.floor(t/60)).padStart(2,'0')}:${String(t%60).padStart(2,'0')}`;$('timerValue').style.color=t!==null&&t<=30?'#ff8293':'#ffe0a0'}
+function renderRosco(){const el=$('rosco');el.innerHTML='';LETTERS.forEach((letter,i)=>{const n=document.createElement('div');n.className='letter-node';n.textContent=letter;n.dataset.index=i;const angle=(360/27)*i-90;n.style.setProperty('--angle',`${angle}deg`);const status=game.answers[i];if(status==='correct')n.classList.add('correct');else if(status==='wrong')n.classList.add('wrong');else if(game.passed.has(i))n.classList.add('passed');if(i===game.current)n.classList.add('current');el.appendChild(n)})}
+function updateStats(){if(!game)return;const correct=game.answers.filter(a=>a==='correct').length,wrong=game.answers.filter(a=>a==='wrong').length,pending=27-correct-wrong;$('correctCount').textContent=correct;$('wrongCount').textContent=wrong;$('pendingCount').textContent=pending;$('progressFill').style.width=`${((correct+wrong)/27)*100}%`}
+function renderQuestion(index){
+ if(!game||game.ended)return;game.current=index;game.awaiting=false;const q=questions[index];$('questionLetter').textContent=q.letter;$('questionMode').textContent=q.mode;$('questionCount').textContent=`Letra ${index+1} de 27`;$('questionText').textContent=q.clue;$('feedback').className='feedback';$('feedback').innerHTML='';$('continueButton').style.display='none';$('passButton').style.display=settings.allowPass?'inline-flex':'none';
+ let order=[0,1,2,3];if(settings.shuffleOptions)order=shuffle(order);game.optionOrder=order;
+ $('options').innerHTML=order.map((optionIndex,displayIndex)=>`<button class="option-btn" data-option="${optionIndex}" type="button"><span class="option-key">${String.fromCharCode(65+displayIndex)}</span><span>${escapeHTML(q.options[optionIndex])}</span></button>`).join('');
+ $('options').querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>chooseAnswer(Number(btn.dataset.option))));renderRosco();updateStats();$('gameRoundLabel').textContent=game.round===1?'Primera vuelta del rosco':`Vuelta ${game.round} · Letras pendientes`;
+}
+function chooseAnswer(optionIndex){if(!game||game.awaiting||game.ended)return;const q=questions[game.current];const correct=optionIndex===q.correct;game.answers[game.current]=correct?'correct':'wrong';game.awaiting=true;
+ $('options').querySelectorAll('button').forEach(btn=>{const oi=Number(btn.dataset.option);btn.disabled=true;if(oi===q.correct)btn.classList.add('correct-choice');else if(oi===optionIndex&&!correct)btn.classList.add('wrong-choice')});
+ const fb=$('feedback');fb.className=`feedback show ${correct?'good':'bad'}`;const heading=correct?'✓ ¡Respuesta correcta!':'✕ Esta vez no…';const answerLine=`La respuesta correcta es: <b>${escapeHTML(q.options[q.correct])}</b>.`;
+ fb.innerHTML=`<strong>${heading}</strong>${settings.showExplain?`${answerLine}<div style="margin-top:6px;color:#c4d9f7">${escapeHTML(q.explanation)}</div>`:answerLine}`;
+ $('continueButton').style.display='inline-flex';$('passButton').style.display='none';sound(correct?'good':'bad');renderRosco();updateStats();
+}
+function passQuestion(){if(!game||game.awaiting||game.ended||!settings.allowPass)return;game.passed.add(game.current);sound('tap');advanceFrom(game.current)}
+function continueQuestion(){if(!game||!game.awaiting||game.ended)return;advanceFrom(game.current)}
+function advanceFrom(from){
+ if(!game)return;const unresolved=game.answers.map((a,i)=>a===null?i:-1).filter(i=>i>=0);
+ if(unresolved.length===0){finishGame(false);return}
+ for(let step=1;step<=27;step++){const idx=(from+step)%27;if(game.answers[idx]===null&&!game.passed.has(idx)){renderQuestion(idx);return}}
+ // Todas las letras que quedan por responder se han pasado: comienza una nueva vuelta.
+ game.round++;game.passed.clear();const next=game.answers.findIndex(a=>a===null);if(next>=0){renderQuestion(next);showToast('¡Nueva vuelta! Vamos con las letras pendientes.')}else finishGame(false);
+}
+function finishGame(timeUp=false){if(!game||game.ended)return;game.ended=true;game.endAt=Date.now();clearInterval(timerInterval);const correct=game.answers.filter(a=>a==='correct').length,wrong=game.answers.filter(a=>a==='wrong').length,pending=27-correct-wrong,percent=Math.round(correct/27*100);const duration=Math.round((game.endAt-game.startAt)/1000);const record={player:game.player,correct,wrong,pending,percent,duration,date:new Date().toLocaleString('es-ES'),timeUp};history.unshift(record);history=history.slice(0,100);localStorage.setItem(STORAGE.results,JSON.stringify(history));
+ $('resultTitle').textContent=timeUp?'¡Se acabó el tiempo!':correct===27?'¡Rosco completado!':'¡Buen camino!';$('resultScore').textContent=`${correct}/27`;$('resultMessage').textContent=timeUp?'El tiempo ha terminado. Revisa las letras y sigue aprendiendo.':correct===27?'¡Has completado todo el rosco! Tu esfuerzo merece una gran celebración.':'Cada respuesta te ha acercado un poco más a Belén. ¡Sigue aprendiendo!';$('finalCorrect').textContent=correct;$('finalWrong').textContent=wrong;$('finalPending').textContent=pending;$('finalPercent').textContent=`${percent}%`;
+ $('reviewList').innerHTML=questions.map((q,i)=>{const st=game.answers[i];const label=st==='correct'?'✓ Correcta':st==='wrong'?'✕ Fallada':'↪ Sin responder';const cls=st==='correct'?'#65efbd':st==='wrong'?'#ff8293':'#ffce70';return `<div class="review-item"><b style="color:${cls}">${q.letter} · ${label}</b><div style="margin-top:3px">${escapeHTML(q.options[q.correct])}</div><div class="tiny" style="margin-top:3px">${escapeHTML(q.explanation)}</div></div>`}).join('');showScreen('resultScreen');sound('good');
+}
+function quitGame(){if(!game||game.ended){showScreen('homeScreen');return}if(confirm('¿Quieres salir? La partida actual terminará y se guardará el resultado.'))finishGame(false)}
+function renderTeacher(){syncTeacherSettings();renderQuestionEditor();renderResults()}
+function renderQuestionEditor(){
+ $('questionEditor').innerHTML=questions.map((q,i)=>`<details class="question-edit"><summary><span class="q-letter-chip">${q.letter}</span><span style="flex:1">${escapeHTML(q.mode)} · ${escapeHTML(q.options[q.correct])}</span><span class="tiny">Editar⌄</span></summary><div class="editor-body">
+ <label>Enunciado / pista<textarea data-index="${i}" data-field="clue">${escapeHTML(q.clue)}</textarea></label>
+ <div class="option-edit-grid">${q.options.map((o,j)=>`<label>Opción ${String.fromCharCode(65+j)}<input data-index="${i}" data-field="option" data-option="${j}" value="${escapeHTML(o)}" maxlength="90"></label>`).join('')}</div>
+ <label>Respuesta correcta<select data-index="${i}" data-field="correct">${q.options.map((o,j)=>`<option value="${j}" ${q.correct===j?'selected':''}>${String.fromCharCode(65+j)} · ${escapeHTML(o)}</option>`).join('')}</select></label>
+ <label>Explicación catequética<textarea data-index="${i}" data-field="explanation">${escapeHTML(q.explanation)}</textarea></label>
+ </div></details>`).join('');
+}
+$('questionEditor').addEventListener('change',e=>{const el=e.target;if(!el.matches('[data-index][data-field]'))return;const i=Number(el.dataset.index),field=el.dataset.field;if(!questions[i])return;if(field==='option'){const j=Number(el.dataset.option);questions[i].options[j]=el.value.trim();}else if(field==='correct')questions[i].correct=Number(el.value);else questions[i][field]=el.value.trim();saveBank();if(field==='option'||field==='correct')renderQuestionEditor()});
+function renderResults(){const total=history.length;$('resultsSummary').textContent=total?`Hay ${total} partida${total===1?'':'s'} guardada${total===1?'':'s'} en este navegador. Mejor resultado: ${Math.max(...history.map(r=>r.correct))}/27 aciertos.`:'Aún no hay partidas registradas.';if(!total){$('resultsTableWrap').innerHTML='';return}$('resultsTableWrap').innerHTML=`<table class="results-table"><thead><tr><th>Participante</th><th>Aciertos</th><th>Errores</th><th>Fecha</th></tr></thead><tbody>${history.slice(0,8).map(r=>`<tr><td>${escapeHTML(r.player)}</td><td style="color:#65efbd">${r.correct}</td><td style="color:#ff8293">${r.wrong}</td><td>${escapeHTML(r.date)}</td></tr>`).join('')}</tbody></table>`}
+function downloadFile(filename,content,type){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function exportResults(){if(!history.length){showToast('Todavía no hay resultados para exportar');return}const rows=[['Participante','Aciertos','Errores','Pendientes','Porcentaje','Duración_segundos','Fecha','Tiempo_agotado'],...history.map(r=>[r.player,r.correct,r.wrong,r.pending,r.percent,r.duration,r.date,r.timeUp?'Sí':'No'])];const csv='\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');downloadFile('resultados_camino_a_belen.csv',csv,'text/csv;charset=utf-8')}
+function exportBank(){downloadFile('banco_preguntas_camino_a_belen.json',JSON.stringify(questions,null,2),'application/json')}
+function importBank(file){const reader=new FileReader();reader.onload=()=>{try{const v=JSON.parse(reader.result);if(!validBank(v))throw new Error('El archivo debe contener las 27 letras, cuatro opciones y una respuesta correcta por pregunta.');questions=v;saveBank();renderQuestionEditor();showToast('Banco de preguntas importado')}catch(e){alert('No se pudo importar el banco: '+e.message)}};reader.readAsText(file)}
+
+// Navegación y eventos
+$('goPlay').addEventListener('click',()=>{sound('tap');openSetup()});$('goTeacher').addEventListener('click',()=>{renderTeacher();showScreen('teacherScreen');sound('tap')});$('setupBack').addEventListener('click',()=>showScreen('homeScreen'));$('startGame').addEventListener('click',startGame);$('playerName').addEventListener('keydown',e=>{if(e.key==='Enter')startGame()});$('quitGame').addEventListener('click',quitGame);$('passButton').addEventListener('click',passQuestion);$('continueButton').addEventListener('click',continueQuestion);$('teacherHome').addEventListener('click',()=>showScreen('homeScreen'));$('saveSettings').addEventListener('click',()=>{readTeacherSettings();saveSettings()});$('launchFromTeacher').addEventListener('click',()=>{readTeacherSettings();localStorage.setItem(STORAGE.settings,JSON.stringify(settings));openSetup()});$('exportResults').addEventListener('click',exportResults);$('clearResults').addEventListener('click',()=>{if(confirm('¿Borrar todo el historial de resultados de este navegador?')){history=[];localStorage.setItem(STORAGE.results,'[]');renderResults();showToast('Historial borrado')}});$('exportBank').addEventListener('click',exportBank);$('importBankButton').addEventListener('click',()=>$('importBankFile').click());$('importBankFile').addEventListener('change',e=>{if(e.target.files&&e.target.files[0])importBank(e.target.files[0]);e.target.value=''});$('resetBank').addEventListener('click',()=>{if(confirm('¿Restaurar las 27 preguntas originales? Se perderán las ediciones actuales.')){questions=clone(ORIGINAL_QUESTIONS);saveBank();renderQuestionEditor();showToast('Preguntas originales restauradas')}});$('resultHome').addEventListener('click',()=>showScreen('homeScreen'));$('playAgain').addEventListener('click',openSetup);$('soundToggle').addEventListener('click',()=>{soundOn=!soundOn;settings.sound=soundOn;localStorage.setItem(STORAGE.settings,JSON.stringify(settings));updateSoundButton();if(soundOn)sound('tap')});
+// Atajos: 1-4 para elegir; espacio para pasar; Enter para continuar.
+document.addEventListener('keydown',e=>{if(!$('gameScreen').classList.contains('active')||!game||game.ended)return;if(['1','2','3','4'].includes(e.key)&&!game.awaiting){const displayIndex=Number(e.key)-1;const optionIndex=game.optionOrder[displayIndex];if(optionIndex!==undefined)chooseAnswer(optionIndex)}else if(e.code==='Space'&&!game.awaiting&&settings.allowPass){e.preventDefault();passQuestion()}else if(e.key==='Enter'&&game.awaiting)continueQuestion()});
+updateSoundButton();
+</script>
+</body>
+</html>
